@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OnTrack - Manajemen Jadwal Harian</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Barlow', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .primary-color {
+            background-color: #D2DCB6 !important;
+        }
+        
+        .text-primary-color {
+            color: #D2DCB6 !important;
+        }
+        
+        /* Auth Pages */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            max-width: 450px;
+            width: 100%;
+            padding: 40px;
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .auth-header h1 {
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .auth-header p {
+            color: #666;
+        }
+        
+        .form-control:focus {
+            border-color: #D2DCB6;
+            box-shadow: 0 0 0 0.25rem rgba(210, 220, 182, 0.25);
+        }
+        
+        .btn-primary-custom {
+            background-color: #D2DCB6;
+            border: none;
+            padding: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary-custom:hover {
+            background-color: #c0ccaa;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* Main App */
+        .app-container {
+            display: none;
+            padding-bottom: 80px;
+        }
+        
+        .top-bar {
+            background: white;
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .lang-switch {
+            background: #D2DCB6;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lang-switch:hover {
+            background: #c0ccaa;
+        }
+        
+        .content-area {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .welcome-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        /* Calendar */
+        .calendar-container {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .calendar-nav button {
+            background: #D2DCB6;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .calendar-nav button:hover {
+            background: #c0ccaa;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            padding: 10px;
+            font-weight: 600;
+            color: #666;
+        }
+        
+        .calendar-day {
+            aspect-ratio: 1;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .calendar-day:hover {
+            background: #f5f5f5;
+            transform: scale(1.05);
+        }
+        
+        .calendar-day.today {
+            background: #D2DCB6;
+            color: white;
+            font-weight: 700;
+        }
+        
+        .calendar-day.other-month {
+            color: #ccc;
+        }
+        
+        .calendar-day.has-event::after {
+            content: '';
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 6px;
+            height: 6px;
+            background: #ff6b6b;
+            border-radius: 50%;
+        }
+        
+        /* Schedule List */
+        .schedule-item {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #D2DCB6;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: move;
+            transition: all 0.3s;
+        }
+        
+        .schedule-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .schedule-item.work { border-left-color: #4CAF50; }
+        .schedule-item.study { border-left-color: #2196F3; }
+        .schedule-item.personal { border-left-color: #FF9800; }
+        .schedule-item.special { border-left-color: #E91E63; }
+        
+        .category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        .category-badge.work { background: #4CAF50; color: white; }
+        .category-badge.study { background: #2196F3; color: white; }
+        .category-badge.personal { background: #FF9800; color: white; }
+        .category-badge.special { background: #E91E63; color: white; }
+        
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #D2DCB6;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Profile */
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #D2DCB6;
+            margin: 0 auto 20px;
+            display: block;
+        }
+        
+        .avatar-upload {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .avatar-upload input {
+            display: none;
+        }
+        
+        .avatar-upload label {
+            background: #D2DCB6;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .avatar-upload label:hover {
+            background: #c0ccaa;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+        
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 5px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+            color: #666;
+        }
+        
+        .nav-item.active {
+            color: #D2DCB6;
+        }
+        
+        .nav-item i {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .nav-item span {
+            font-size: 12px;
+        }
+        
+        /* Modal */
+        .modal-header {
+            background: #D2DCB6;
+            color: white;
+        }
+        
+        /* Onboarding */
+        .onboarding-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .onboarding-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .onboarding-icon {
+            font-size: 64px;
+            color: #D2DCB6;
+            margin-bottom: 20px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .calendar-grid {
+                font-size: 14px;
+            }
+            
+            .calendar-day {
+                padding: 5px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>OnTrack</h1>
+                <p class="lang-id">Masuk ke akun Anda</p>
+                <p class="lang-en hidden">Login to your account</p>
+            </div>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label class="form-label lang-id">Email</label>
+                    <label class="form-label lang-en hidden">Email</label>
+                    <input type="email" class="form-control" id="loginEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label lang-id">Password</label>
+                    <label class="form-label lang-en hidden">Password</label>
+                    <input type="password" class="form-control" id="loginPassword" required>
+                </div>
+                <div class="mb-3 form-check">
+                    <input type="checkbox" class="form-check-input" id="rememberMe">
+                    <label class="form-check-label lang-id">Ingat saya</label>
+                    <label class="form-check-label lang-en hidden">Remember me</label>
+                </div>
+                <button type="submit" class="btn btn-primary-custom w-100 mb-3 lang-id">Masuk</button>
+                <button type="submit" class="btn btn-primary-custom w-100 mb-3 lang-en hidden">Login</button>
+                <div class="text-center">
+                    <span class="lang-id">Belum punya akun? </span>
+                    <span class="lang-en hidden">Don't have an account? </span>
+                    <a href="#" id="showRegister" class="text-decoration-none" style="color: #D2DCB6;">
+                        <span class="lang-id">Daftar</span>
+                        <span class="lang-en hidden">Register</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="registerPage" class="auth-container hidden">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>OnTrack</h1>
+                <p class="lang-id">Buat akun baru</p>
+                <p class="lang-en hidden">Create new account</p>
+            </div>
+            <form id="registerForm">
+                <div class="mb-3">
+                    <label class="form-label lang-id">Nama Lengkap</label>
+                    <label class="form-label lang-en hidden">Full Name</label>
+                    <input type="text" class="form-control" id="registerName" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="registerEmail" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" class="form-control" id="registerPassword" required minlength="6">
+                    <small class="form-text text-muted lang-id">Minimal 6 karakter</small>
+                    <small class="form-text text-muted lang-en hidden">Minimum 6 characters</small>
+                </div>
+                <button type="submit" class="btn btn-primary-custom w-100 mb-3 lang-id">Daftar</button>
+                <button type="submit" class="btn btn-primary-custom w-100 mb-3 lang-en hidden">Register</button>
+                <div class="text-center">
+                    <span class="lang-id">Sudah punya akun? </span>
+                    <span class="lang-en hidden">Already have an account? </span>
+                    <a href="#" id="showLogin" class="text-decoration-none" style="color: #D2DCB6;">
+                        <span class="lang-id">Masuk</span>
+                        <span class="lang-en hidden">Login</span>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="app-container">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <h4 class="mb-0">OnTrack</h4>
+            <button class="lang-switch" id="langToggle">
+                <i class="fas fa-language"></i> <span id="currentLang">EN</span>
+            </button>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Calendar View -->
+            <div id="calendarView">
+                <div class="welcome-card">
+                    <h3 class="lang-id">Selamat Datang, <span id="userName"></span>!</h3>
+                    <h3 class="lang-en hidden">Welcome, <span id="userNameEn"></span>!</h3>
+                    <p class="text-muted lang-id">Kelola jadwal Anda dengan mudah</p>
+                    <p class="text-muted lang-en hidden">Manage your schedule easily</p>
+                </div>
+
+                <div class="calendar-container">
+                    <div class="calendar-header">
+                        <h5 id="currentMonth"></h5>
+                        <div class="calendar-nav">
+                            <button id="prevMonth"><i class="fas fa-chevron-left"></i></button>
+                            <button id="todayBtn" class="lang-id">Hari Ini</button>
+                            <button id="todayBtn" class="lang-en hidden">Today</button>
+                            <button id="nextMonth"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid" id="calendarGrid"></div>
+                </div>
+
+                <div class="mt-3 text-center">
+                    <button class="btn btn-primary-custom" data-bs-toggle="modal" data-bs-target="#addEventModal">
+                        <i class="fas fa-plus"></i> <span class="lang-id">Tambah Jadwal</span>
+                        <span class="lang-en hidden">Add Schedule</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Schedule View -->
+            <div id="scheduleView" class="hidden">
+                <div class="welcome-card">
+                    <h3 class="lang-id">Daftar Jadwal</h3>
+                    <h3 class="lang-en hidden">Schedule List</h3>
+                    <p class="text-muted lang-id">Kelola semua kegiatan Anda</p>
+                    <p class="text-muted lang-en hidden">Manage all your activities</p>
+                </div>
+                <div id="scheduleList"></div>
+            </div>
+
+            <!-- Reports View -->
+            <div id="reportsView" class="hidden">
+                <div class="welcome-card">
+                    <h3 class="lang-id">Laporan & Statistik</h3>
+                    <h3 class="lang-en hidden">Reports & Statistics</h3>
+                    <p class="text-muted lang-id">Analisis penggunaan waktu Anda</p>
+                    <p class="text-muted lang-en hidden">Analyze your time usage</p>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalEvents">0</div>
+                        <div class="stat-label lang-id">Total Kegiatan</div>
+                        <div class="stat-label lang-en hidden">Total Events</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="workHours">0</div>
+                        <div class="stat-label lang-id">Jam Kerja</div>
+                        <div class="stat-label lang-en hidden">Work Hours</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="studyHours">0</div>
+                        <div class="stat-label lang-id">Jam Belajar</div>
+                        <div class="stat-label lang-en hidden">Study Hours</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="personalHours">0</div>
+                        <div class="stat-label lang-id">Jam Pribadi</div>
+                        <div class="stat-label lang-en hidden">Personal Hours</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settingsView" class="hidden">
+                <div class="welcome-card">
+                    <h3 class="lang-id">Profil & Pengaturan</h3>
+                    <h3 class="lang-en hidden">Profile & Settings</h3>
+                    
+                    <div class="avatar-upload">
+                        <img src="https://via.placeholder.com/120" alt="Avatar" class="profile-avatar" id="profileAvatar">
+                        <input type="file" id="avatarInput" accept="image/*">
+                        <label for="avatarInput">
+                            <i class="fas fa-camera"></i> 
+                            <span class="lang-id">Ganti Foto</span>
+                            <span class="lang-en hidden">Change Photo</span>
+                        </label>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label lang-id">Nama</label>
+                        <label class="form-label lang-en hidden">Name</label>
+                        <input type="text" class="form-control" id="profileName" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" id="profileEmail" readonly>
+                    </div>
+                    
+                    <h5 class="mt-4 lang-id">Pengaturan Notifikasi</h5>
+                    <h5 class="mt-4 lang-en hidden">Notification Settings</h5>
+                    <div class="mb-3">
+                        <label class="form-label lang-id">Waktu Pengingat</label>
+                        <label class="form-label lang-en hidden">Reminder Time</label>
+                        <select class="form-control" id="reminderTime">
+                            <option value="10" class="lang-id">10 menit sebelumnya</option>
+                            <option value="10" class="lang-en hidden">10 minutes before</option>
+                            <option value="30" class="lang-id">30 menit sebelumnya</option>
+                            <option value="30" class="lang-en hidden">30 minutes before</option>
+                            <option value="60" class="lang-id">1 jam sebelumnya</option>
+                            <option value="60" class="lang-en hidden">1 hour before</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn btn-danger w-100 mt-4" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> 
+                        <span class="lang-id">Keluar</span>
+                        <span class="lang-en hidden">Logout</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+            <button class="nav-item active" data-view="calendar">
+                <i class="fas fa-calendar"></i>
+                <span class="lang-id">Kalender</span>
+                <span class="lang-en hidden">Calendar</span>
+            </button>
+            <button class="nav-item" data-view="schedule">
+                <i class="fas fa-list"></i>
+                <span class="lang-id">Jadwal</span>
+                <span class="lang-en hidden">Schedule</span>
+            </button>
+            <button class="nav-item" data-view="reports">
+                <i class="fas fa-chart-bar"></i>
+                <span class="lang-id">Laporan</span>
+                <span class="lang-en hidden">Reports</span>
+            </button>
+            <button class="nav-item" data-view="settings">
+                <i class="fas fa-cog"></i>
+                <span class="lang-id">Pengaturan</span>
+                <span class="lang-en hidden">Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Add Event Modal -->
+    <div class="modal fade" id="addEventModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title lang-id">Tambah Jadwal Baru</h5>
+                    <h5 class="modal-title lang-en hidden">Add New Schedule</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addEventForm">
+                        <div class="mb-3">
+                            <label class="form-label lang-id">Judul</label>
+                            <label class="form-label lang-en hidden">Title</label>
+                            <input type="text" class="form-control" id="eventTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label lang-id">Tanggal</label>
+                            <label class="form-label lang-en hidden">Date</label>
+                            <input type="date" class="form-control" id="eventDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label lang-id">Waktu</label>
+                            <label class="form-label lang-en hidden">Time</label>
+                            <input type="time" class="form-control" id="eventTime" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label lang-id">Kategori</label>
+                            <label class="form-label lang-en hidden">Category</label>
+                            <select class="form-control" id="eventCategory" required>
+                                <option value="work" class="lang-id">Kerja</option>
+                                <option value="work" class="lang-en hidden">Work</option>
+                                <option value="study" class="lang-id">Belajar</option>
+                                <option value="study" class="lang-en hidden">Study</option>
+                                <option value="personal" class="lang-id">Pribadi</option>
+                                <option value="personal" class="lang-en hidden">Personal</option>
+                                <option value="special" class="lang-id">Acara Khusus</option>
+                                <option value="special" class="lang-en hidden">Special Event</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label lang-id">Deskripsi</label>
+                            <label class="form-label lang-en hidden">Description</label>
+                            <textarea class="form-control" id="eventDescription" rows="3"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary-custom w-100 lang-id">Simpan</button>
+                        <button type="submit" class="btn btn-primary-custom w-100 lang-en hidden">Save</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding -->
+    <div id="onboardingOverlay" class="onboarding-overlay">
+        <div class="onboarding-card">
+            <div class="onboarding-icon">
+                <i class="fas fa-calendar-check"></i>
+            </div>
+            <h3 class="lang-id">Selamat Datang di OnTrack!</h3>
+            <h3 class="lang-en hidden">Welcome to OnTrack!</h3>
+            <p class="lang-id">OnTrack membantu Anda mengatur jadwal harian dengan mudah. Gunakan kalender untuk melihat semua kegiatan, tambahkan jadwal baru, dan pantau produktivitas Anda melalui laporan statistik.</p>
+            <p class="lang-en hidden">OnTrack helps you manage your daily schedule easily. Use the calendar to view all activities, add new schedules, and monitor your productivity through statistical reports.</p>
+            <div class="mt-4">
+                <h5 class="lang-id">Tips Manajemen Waktu:</h5>
+                <h5 class="lang-en hidden">Time Management Tips:</h5>
+                <ul class="text-start" style="max-width: 400px; margin: 0 auto;">
+                    <li class="lang-id">Prioritaskan tugas penting</li>
+                    <li class="lang-en hidden">Prioritize important tasks</li>
+                    <li class="lang-id">Gunakan kategori untuk mengorganisir</li>
+                    <li class="lang-en hidden">Use categories to organize</li>
+                    <li class="lang-id">Atur pengingat untuk deadline</li>
+                    <li class="lang-en hidden">Set reminders for deadlines</li>
+                    <li class="lang-id">Review jadwal secara berkala</li>
+                    <li class="lang-en hidden">Review schedule regularly</li>
+                </ul>
+            </div>
+            <button class="btn btn-primary-custom mt-4" id="closeOnboarding">
+                <span class="lang-id">Mulai Menggunakan</span>
+                <span class="lang-en hidden">Start Using</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global State
+        let currentUser = null;
+        let currentLang = 'id';
+        let currentDate = new Date();
+        let events = [];
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            initEventListeners();
+        });
+
+        // Authentication Functions
+        function checkAuth() {
+            const savedUser = localStorage.getItem('ontrack_user');
+            const rememberMe = localStorage.getItem('ontrack_remember');
+            
+            if (savedUser && rememberMe === 'true') {
+                currentUser = JSON.parse(savedUser);
+                showApp();
+            }
+        }
+
+        function hashPassword(password) {
+            let hash = 0;
+            for (let i = 0; i < password.length; i++) {
+                const char = password.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            return hash.toString(36);
+        }
+
+        function showApp() {
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('mainApp').style.display = 'block';
+            
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userNameEn').textContent = currentUser.name;
+            document.getElementById('profileName').value = currentUser.name;
+            document.getElementById('profileEmail').value = currentUser.email;
+            
+            if (currentUser.avatar) {
+                document.getElementById('profileAvatar').src = currentUser.avatar;
+            }
+            
+            loadEvents();
+            renderCalendar();
+            updateStats();
+            
+            const isFirstTime = localStorage.getItem('ontrack_first_time');
+            if (!isFirstTime) {
+                showOnboarding();
+                localStorage.setItem('ontrack_first_time', 'true');
+            }
+        }
+
+        // Event Listeners
+        function initEventListeners() {
+            // Auth
+            document.getElementById('showRegister').addEventListener('click', (e) => {
+                e.preventDefault();
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('registerPage').classList.remove('hidden');
+            });
+
+            document.getElementById('showLogin').addEventListener('click', (e) => {
+                e.preventDefault();
+                document.getElementById('registerPage').classList.add('hidden');
+                document.getElementById('loginPage').classList.remove('hidden');
+            });
+
+            document.getElementById('registerForm').addEventListener('submit', handleRegister);
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', () => switchView(item.dataset.view));
+            });
+
+            // Calendar
+            document.getElementById('prevMonth').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() - 1);
+                renderCalendar();
+            });
+
+            document.getElementById('nextMonth').addEventListener('click', () => {
+                currentDate.setMonth(currentDate.getMonth() + 1);
+                renderCalendar();
+            });
+
+            document.getElementById('todayBtn').addEventListener('click', () => {
+                currentDate = new Date();
+                renderCalendar();
+            });
+
+            // Add Event
+            document.getElementById('addEventForm').addEventListener('submit', handleAddEvent);
+
+            // Language Toggle
+            document.getElementById('langToggle').addEventListener('click', toggleLanguage);
+
+            // Avatar Upload
+            document.getElementById('avatarInput').addEventListener('change', handleAvatarUpload);
+
+            // Onboarding
+            document.getElementById('closeOnboarding').addEventListener('click', () => {
+                document.getElementById('onboardingOverlay').style.display = 'none';
+            });
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+
+            if (password.length < 6) {
+                alert(currentLang === 'id' ? 'Password minimal 6 karakter!' : 'Password minimum 6 characters!');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('ontrack_users') || '[]');
+            
+            if (users.find(u => u.email === email)) {
+                alert(currentLang === 'id' ? 'Email sudah terdaftar!' : 'Email already registered!');
+                return;
+            }
+
+            const newUser = {
+                name,
+                email,
+                password: hashPassword(password),
+                avatar: null
+            };
+
+            users.push(newUser);
+            localStorage.setItem('ontrack_users', JSON.stringify(users));
+
+            alert(currentLang === 'id' ? 'Registrasi berhasil! Silakan login.' : 'Registration successful! Please login.');
+            
+            document.getElementById('registerPage').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+            document.getElementById('registerForm').reset();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            const users = JSON.parse(localStorage.getItem('ontrack_users') || '[]');
+            const user = users.find(u => u.email === email && u.password === hashPassword(password));
+
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('ontrack_user', JSON.stringify(user));
+                localStorage.setItem('ontrack_remember', rememberMe.toString());
+                showApp();
+            } else {
+                alert(currentLang === 'id' ? 'Email atau password salah!' : 'Invalid email or password!');
+            }
+        }
+
+        function handleLogout() {
+            if (confirm(currentLang === 'id' ? 'Yakin ingin keluar?' : 'Are you sure you want to logout?')) {
+                localStorage.removeItem('ontrack_user');
+                localStorage.removeItem('ontrack_remember');
+                currentUser = null;
+                location.reload();
+            }
+        }
+
+        function handleAvatarUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const avatar = event.target.result;
+                    document.getElementById('profileAvatar').src = avatar;
+                    
+                    currentUser.avatar = avatar;
+                    localStorage.setItem('ontrack_user', JSON.stringify(currentUser));
+                    
+                    const users = JSON.parse(localStorage.getItem('ontrack_users') || '[]');
+                    const index = users.findIndex(u => u.email === currentUser.email);
+                    if (index !== -1) {
+                        users[index].avatar = avatar;
+                        localStorage.setItem('ontrack_users', JSON.stringify(users));
+                    }
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Calendar Functions
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            const monthNames = {
+                id: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+                en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+            };
+            
+            document.getElementById('currentMonth').textContent = `${monthNames[currentLang][month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            
+            const dayNames = {
+                id: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'],
+                en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+            };
+            
+            let html = '';
+            dayNames[currentLang].forEach(day => {
+                html += `<div class="calendar-day-header">${day}</div>`;
+            });
+            
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const day = daysInPrevMonth - i;
+                html += `<div class="calendar-day other-month">${day}</div>`;
+            }
+            
+            const today = new Date();
+            for (let day = 1; day <= daysInMonth; day++) {
+                const isToday = day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const hasEvent = events.some(e => e.date === dateStr);
+                
+                html += `<div class="calendar-day ${isToday ? 'today' : ''} ${hasEvent ? 'has-event' : ''}">${day}</div>`;
+            }
+            
+            const remainingDays = 42 - (firstDay + daysInMonth);
+            for (let day = 1; day <= remainingDays; day++) {
+                html += `<div class="calendar-day other-month">${day}</div>`;
+            }
+            
+            document.getElementById('calendarGrid').innerHTML = html;
+        }
+
+        // Event Functions
+        function loadEvents() {
+            const userEvents = localStorage.getItem(`ontrack_events_${currentUser.email}`);
+            events = userEvents ? JSON.parse(userEvents) : [];
+        }
+
+        function saveEvents() {
+            localStorage.setItem(`ontrack_events_${currentUser.email}`, JSON.stringify(events));
+        }
+
+        function handleAddEvent(e) {
+            e.preventDefault();
+            
+            const newEvent = {
+                id: Date.now(),
+                title: document.getElementById('eventTitle').value,
+                date: document.getElementById('eventDate').value,
+                time: document.getElementById('eventTime').value,
+                category: document.getElementById('eventCategory').value,
+                description: document.getElementById('eventDescription').value
+            };
+            
+            events.push(newEvent);
+            saveEvents();
+            renderCalendar();
+            renderScheduleList();
+            updateStats();
+            
+            document.getElementById('addEventForm').reset();
+            bootstrap.Modal.getInstance(document.getElementById('addEventModal')).hide();
+            
+            scheduleReminder(newEvent);
+        }
+
+        function deleteEvent(id) {
+            if (confirm(currentLang === 'id' ? 'Hapus jadwal ini?' : 'Delete this schedule?')) {
+                events = events.filter(e => e.id !== id);
+                saveEvents();
+                renderCalendar();
+                renderScheduleList();
+                updateStats();
+            }
+        }
+
+        function renderScheduleList() {
+            const sortedEvents = [...events].sort((a, b) => {
+                return new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time);
+            });
+            
+            const categoryNames = {
+                id: { work: 'Kerja', study: 'Belajar', personal: 'Pribadi', special: 'Acara Khusus' },
+                en: { work: 'Work', study: 'Study', personal: 'Personal', special: 'Special Event' }
+            };
+            
+            let html = '';
+            sortedEvents.forEach(event => {
+                html += `
+                    <div class="schedule-item ${event.category}" draggable="true">
+                        <div>
+                            <h5 class="mb-1">${event.title}</h5>
+                            <p class="mb-1 text-muted"><i class="fas fa-calendar"></i> ${event.date} <i class="fas fa-clock ms-2"></i> ${event.time}</p>
+                            <span class="category-badge ${event.category}">${categoryNames[currentLang][event.category]}</span>
+                        </div>
+                        <button class="btn btn-sm btn-danger" onclick="deleteEvent(${event.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('scheduleList').innerHTML = html || `<p class="text-center text-muted">${currentLang === 'id' ? 'Belum ada jadwal' : 'No schedules yet'}</p>`;
+        }
+
+        function updateStats() {
+            document.getElementById('totalEvents').textContent = events.length;
+            
+            const workEvents = events.filter(e => e.category === 'work').length;
+            const studyEvents = events.filter(e => e.category === 'study').length;
+            const personalEvents = events.filter(e => e.category === 'personal').length;
+            
+            document.getElementById('workHours').textContent = workEvents * 2;
+            document.getElementById('studyHours').textContent = studyEvents * 2;
+            document.getElementById('personalHours').textContent = personalEvents * 2;
+        }
+
+        function scheduleReminder(event) {
+            const reminderTime = parseInt(document.getElementById('reminderTime').value) || 10;
+            const eventDateTime = new Date(event.date + ' ' + event.time);
+            const reminderDateTime = new Date(eventDateTime.getTime() - reminderTime * 60000);
+            const now = new Date();
+            
+            if (reminderDateTime > now) {
+                const timeout = reminderDateTime.getTime() - now.getTime();
+                setTimeout(() => {
+                    if (Notification.permission === 'granted') {
+                        new Notification('OnTrack Reminder', {
+                            body: `${event.title} akan dimulai dalam ${reminderTime} menit`,
+                            icon: '/favicon.ico'
+                        });
+                    } else {
+                        alert(`Pengingat: ${event.title} akan dimulai dalam ${reminderTime} menit`);
+                    }
+                }, timeout);
+            }
+        }
+
+        // Navigation
+        function switchView(view) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+            
+            document.getElementById('calendarView').classList.add('hidden');
+            document.getElementById('scheduleView').classList.add('hidden');
+            document.getElementById('reportsView').classList.add('hidden');
+            document.getElementById('settingsView').classList.add('hidden');
+            
+            document.getElementById(view + 'View').classList.remove('hidden');
+            
+            if (view === 'schedule') {
+                renderScheduleList();
+            } else if (view === 'reports') {
+                updateStats();
+            }
+        }
+
+        // Language Toggle
+        function toggleLanguage() {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+            document.getElementById('currentLang').textContent = currentLang.toUpperCase();
+            
+            document.querySelectorAll('.lang-id').forEach(el => {
+                el.classList.toggle('hidden', currentLang !== 'id');
+            });
+            
+            document.querySelectorAll('.lang-en').forEach(el => {
+                el.classList.toggle('hidden', currentLang !== 'en');
+            });
+            
+            renderCalendar();
+            renderScheduleList();
+        }
+
+        // Onboarding
+        function showOnboarding() {
+            document.getElementById('onboardingOverlay').style.display = 'flex';
+            
+            if (Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        // Drag and Drop untuk Schedule (bonus feature)
+        let draggedElement = null;
+
+        document.addEventListener('dragstart', function(e) {
+            if (e.target.classList.contains('schedule-item')) {
+                draggedElement = e.target;
+                e.target.style.opacity = '0.5';
+            }
+        });
+
+        document.addEventListener('dragend', function(e) {
+            if (e.target.classList.contains('schedule-item')) {
+                e.target.style.opacity = '1';
+            }
+        });
+
+        document.addEventListener('dragover', function(e) {
+            e.preventDefault();
+        });
+
+        document.addEventListener('drop', function(e) {
+            e.preventDefault();
+            if (e.target.classList.contains('schedule-item') && draggedElement) {
+                const scheduleList = document.getElementById('scheduleList');
+                const allItems = [...scheduleList.querySelectorAll('.schedule-item')];
+                const draggedIndex = allItems.indexOf(draggedElement);
+                const targetIndex = allItems.indexOf(e.target);
+                
+                if (draggedIndex < targetIndex) {
+                    e.target.parentNode.insertBefore(draggedElement, e.target.nextSibling);
+                } else {
+                    e.target.parentNode.insertBefore(draggedElement, e.target);
+                }
+            }
+        });
+
+        // Export to Google Calendar (simulasi)
+        function exportToGoogleCalendar() {
+            const calendarData = events.map(event => {
+                return {
+                    summary: event.title,
+                    description: event.description,
+                    start: {
+                        dateTime: `${event.date}T${event.time}:00`,
+                        timeZone: 'Asia/Jakarta'
+                    },
+                    end: {
+                        dateTime: `${event.date}T${event.time}:00`,
+                        timeZone: 'Asia/Jakarta'
+                    }
+                };
+            });
+            
+            console.log('Calendar data ready for export:', calendarData);
+            alert(currentLang === 'id' 
+                ? 'Fitur ekspor ke Google Calendar akan segera tersedia!' 
+                : 'Export to Google Calendar feature coming soon!');
+        }
+
+        // Share Schedule
+        function shareSchedule() {
+            const scheduleText = events.map(e => 
+                `${e.title} - ${e.date} ${e.time}`
+            ).join('\n');
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'OnTrack Schedule',
+                    text: scheduleText
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(scheduleText).then(() => {
+                    alert(currentLang === 'id' 
+                        ? 'Jadwal telah disalin ke clipboard!' 
+                        : 'Schedule copied to clipboard!');
+                });
+            }
+        }
+
+        // Search Events
+        function searchEvents(query) {
+            const filtered = events.filter(e => 
+                e.title.toLowerCase().includes(query.toLowerCase()) ||
+                e.description.toLowerCase().includes(query.toLowerCase())
+            );
+            return filtered;
+        }
+
+        // Filter by Category
+        function filterByCategory(category) {
+            if (category === 'all') {
+                renderScheduleList();
+            } else {
+                const filtered = events.filter(e => e.category === category);
+                const sortedEvents = filtered.sort((a, b) => {
+                    return new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time);
+                });
+                
+                const categoryNames = {
+                    id: { work: 'Kerja', study: 'Belajar', personal: 'Pribadi', special: 'Acara Khusus' },
+                    en: { work: 'Work', study: 'Study', personal: 'Personal', special: 'Special Event' }
+                };
+                
+                let html = '';
+                sortedEvents.forEach(event => {
+                    html += `
+                        <div class="schedule-item ${event.category}" draggable="true">
+                            <div>
+                                <h5 class="mb-1">${event.title}</h5>
+                                <p class="mb-1 text-muted"><i class="fas fa-calendar"></i> ${event.date} <i class="fas fa-clock ms-2"></i> ${event.time}</p>
+                                <span class="category-badge ${event.category}">${categoryNames[currentLang][event.category]}</span>
+                            </div>
+                            <button class="btn btn-sm btn-danger" onclick="deleteEvent(${event.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                document.getElementById('scheduleList').innerHTML = html || `<p class="text-center text-muted">${currentLang === 'id' ? 'Tidak ada jadwal' : 'No schedules'}</p>`;
+            }
+        }
+
+        // Auto-save reminder preference
+        document.getElementById('reminderTime').addEventListener('change', function() {
+            localStorage.setItem('ontrack_reminder_time', this.value);
+        });
+
+        // Load reminder preference
+        window.addEventListener('load', function() {
+            const savedReminderTime = localStorage.getItem('ontrack_reminder_time');
+            if (savedReminderTime) {
+                document.getElementById('reminderTime').value = savedReminderTime;
+            }
+        });
+
+        // Prevent form submission on Enter in search fields
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.type !== 'submit') {
+                e.preventDefault();
+            }
+        });
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl/Cmd + K untuk fokus ke search (jika ada)
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                // Focus search if exists
+            }
+            
+            // Ctrl/Cmd + N untuk tambah event baru
+            if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+                e.preventDefault();
+                const modal = new bootstrap.Modal(document.getElementById('addEventModal'));
+                modal.show();
+            }
+        });
+
+        // Format date untuk Indonesia
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const options = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            return date.toLocaleDateString(currentLang === 'id' ? 'id-ID' : 'en-US', options);
+        }
+
+        // Check for upcoming events on app load
+        function checkUpcomingEvents() {
+            const now = new Date();
+            const upcoming = events.filter(e => {
+                const eventDate = new Date(e.date + ' ' + e.time);
+                const diff = eventDate - now;
+                return diff > 0 && diff < 3600000; // within 1 hour
+            });
+
+            if (upcoming.length > 0 && Notification.permission === 'granted') {
+                upcoming.forEach(event => {
+                    new Notification('OnTrack - Upcoming Event', {
+                        body: `${event.title} at ${event.time}`,
+                        icon: '/favicon.ico'
+                    });
+                });
+            }
+        }
+
+        // Run checks periodically
+        setInterval(checkUpcomingEvents, 300000); // every 5 minutes
+
+        // PWA Support - Service Worker (optional)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                // Service worker registration would go here
+                console.log('OnTrack is ready for PWA!');
+            });
+        }
+
+        // Add iOS standalone mode detection
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        const isStandalone = window.navigator.standalone === true;
+        
+        if (isIOS && !isStandalone) {
+            // Show iOS install prompt (optional)
+            console.log('Add OnTrack to home screen for better experience!');
+        }
+
+        // Backup data function
+        function backupData() {
+            const backup = {
+                user: currentUser,
+                events: events,
+                timestamp: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(backup, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `ontrack-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Restore data function
+        function restoreData(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const backup = JSON.parse(e.target.result);
+                    if (backup.events) {
+                        events = backup.events;
+                        saveEvents();
+                        renderCalendar();
+                        renderScheduleList();
+                        updateStats();
+                        alert(currentLang === 'id' 
+                            ? 'Data berhasil dipulihkan!' 
+                            : 'Data restored successfully!');
+                    }
+                } catch (error) {
+                    alert(currentLang === 'id' 
+                        ? 'File backup tidak valid!' 
+                        : 'Invalid backup file!');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        console.log('OnTrack App v1.0 - Ready! 🚀');
+    </script>
+</body>
+</html>
